@@ -10,3 +10,4 @@ __pycache__/
 *.sve
 *.safetensors
 *.bin
+!profiles/draft_vocab_en_ru_58k.bin

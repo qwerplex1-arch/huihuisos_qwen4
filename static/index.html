@@ -163,8 +163,8 @@
   </div>
   <div class="controls">
     <div class="seg" title="Режим работы движка">
-      <button id="presetNitro" class="active">NITRO</button>
-      <button id="presetTurbo">TURBO</button>
+      <button id="presetSmart" class="active">SMART</button>
+      <button id="presetNitro">NITRO</button>
       <button id="presetLossless">LOSSLESS</button>
     </div>
     <div class="seg" title="Режим рассуждений <think>">
@@ -190,7 +190,7 @@
 <main id="chat">
   <div class="empty" id="emptyState">
     <h2>Qwen4-35B-A3B готов к работе</h2>
-    <p>Локальный гибридный движок без облака. Выбирай <b>NITRO</b> для максимального разгона, <b>TURBO</b> для баланса или <b>LOSSLESS</b> для 100% точного роутинга.</p>
+    <p>Локальный гибридный движок без облака. Выбирай <b>SMART</b> (91.7% интеллект, ~71 t/s, 8/8 экспертов), <b>NITRO</b> (~73.4 t/s, пик 105) или <b>LOSSLESS</b> (0% биаса, ~58.4 t/s).</p>
   </div>
 </main>
 
@@ -218,7 +218,7 @@ const mAcc = document.getElementById('mAcc');
 const mReuse = document.getElementById('mReuse');
 
 let messages = [];
-let activePreset = 'nitro';
+let activePreset = 'smart';
 let enableThinking = false;
 let busy = false;
 
@@ -278,8 +278,8 @@ async function pollStats() {
     statusDot.classList.toggle('ok', !!(d.running && d.ready));
     slotBadge.textContent = `slots: ${d.expert_slots}/${d.total_experts}`;
     activePreset = d.active_preset;
+    document.getElementById('presetSmart').classList.toggle('active', activePreset === 'smart');
     document.getElementById('presetNitro').classList.toggle('active', activePreset === 'nitro');
-    document.getElementById('presetTurbo').classList.toggle('active', activePreset === 'turbo');
     document.getElementById('presetLossless').classList.toggle('active', activePreset === 'lossless');
     if (d.last) updateHud(d.last);
   } catch (e) {
@@ -304,8 +304,8 @@ async function switchPreset(name) {
   }
 }
 
+document.getElementById('presetSmart').onclick = () => switchPreset('smart');
 document.getElementById('presetNitro').onclick = () => switchPreset('nitro');
-document.getElementById('presetTurbo').onclick = () => switchPreset('turbo');
 document.getElementById('presetLossless').onclick = () => switchPreset('lossless');
 document.getElementById('thinkOff').onclick = () => {
   enableThinking = false;

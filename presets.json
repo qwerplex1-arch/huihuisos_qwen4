@@ -1,5 +1,5 @@
 {
-  "default": "nitro",
+  "default": "smart",
   "model": "A:\\llama-vulkan\\models\\Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
   "engine": "A:\\PolyStrata\\strata-poly.exe",
   "rocm_bin": "A:\\PolyStrata\\rocm\\bin",
@@ -8,24 +8,23 @@
   "vision_threads": 10,
   "vision_max_tokens": 384,
   "presets": {
-    "nitro": {
-      "label": "NITRO",
-      "description": "Max RX 7600 speed (72.5 t/s avg, 88.1 t/s code): 2659 VRAM experts (dense q4_0 + bf16 snap) + defer-rank 2 + route-top 5 + bias 1.1",
+    "smart": {
+      "label": "SMART",
+      "description": "Best Intelligence + Speed (11/12 = 91.7%, 70.9 t/s avg, 91.6 peak, 261 PP): 8/8 experts, top-2 pure + bias 0.80, 58K EN+RU draft vocab (83.7% accept)",
       "args": [
         "--kv", "q4_0",
         "--ram-experts-mib", "-1",
-        "--max-vram-mib", "6500",
+        "--max-vram-mib", "5950",
         "--expert-swaps", "0",
         "--threads", "8",
         "--snap-dtype", "bf16",
         "--no-grammar",
         "--draft-head-q4",
         "--dense-requant", "q4_0",
-        "--defer-rank", "2",
-        "--route-top", "5",
-        "--cache-bias", "1.1",
-        "--skip-weight", "0.06",
-        "--tail-renorm",
+        "--draft-vocab-file", "A:\\qwen4-turbo\\profiles\\draft_vocab_en_ru_58k.bin",
+        "--cache-bias-from-rank", "2",
+        "--cache-bias", "0.80",
+        "--prefill-cache-bias", "0.50",
         "--expert-profile", "A:\\qwen4-turbo\\profiles\\qwen4-rx7600.prof"
       ],
       "env": {
@@ -37,25 +36,24 @@
         "STRATA_QSA_HIP_FAST": "1"
       }
     },
-    "turbo": {
-      "label": "TURBO",
-      "description": "Balanced high speed & accuracy (top-2 unbiased): 2659 VRAM experts + defer-rank 2 + route-top 5",
+    "nitro": {
+      "label": "NITRO",
+      "description": "Max 8/8 Speed (73.4 t/s avg, 73.4 med, 104.9 peak, 301.8 PP, 83.3% intel): 8/8 experts, top-2 pure + bias 0.80, 58K EN+RU vocab, fused RDNA3/HIP/PLE kernels",
       "args": [
         "--kv", "q4_0",
         "--ram-experts-mib", "-1",
-        "--max-vram-mib", "6500",
+        "--max-vram-mib", "6150",
         "--expert-swaps", "0",
         "--threads", "8",
         "--snap-dtype", "bf16",
         "--no-grammar",
         "--draft-head-q4",
         "--dense-requant", "q4_0",
-        "--defer-rank", "2",
-        "--route-top", "5",
+        "--draft-vocab-file", "A:\\qwen4-turbo\\profiles\\draft_vocab_en_ru_58k.bin",
+        "--draft-cache-boost", "8.0",
         "--cache-bias-from-rank", "2",
-        "--cache-bias", "1.2",
-        "--skip-weight", "0.05",
-        "--tail-renorm",
+        "--cache-bias", "0.80",
+        "--prefill-cache-bias", "0.80",
         "--expert-profile", "A:\\qwen4-turbo\\profiles\\qwen4-rx7600.prof"
       ],
       "env": {
@@ -64,22 +62,33 @@
         "STRATA_POLY_BELL": "0",
         "DEBUG_HIP_DYNAMIC_QUEUES": "0",
         "STRATA_POLY_CPU_SPIN_US": "1000",
-        "STRATA_QSA_HIP_FAST": "1"
+        "STRATA_QSA_HIP_FAST": "1",
+        "STRATA_POLY_GR_FUSED": "1",
+        "STRATA_POLY_GR_FAST": "1",
+        "STRATA_POLY_SHEXP_FUSED": "1",
+        "STRATA_POLY_MOE_FUSED": "1",
+        "STRATA_PLE_GLOBAL_PREFETCH": "1",
+        "STRATA_QWEN4_PLE_AHEAD": "1",
+        "STRATA_POLY_HIP_QSA_PACKED": "1",
+        "STRATA_Q8_PACKED": "1",
+        "STRATA_Q6_PACKED": "1",
+        "STRATA_RDNA_Q6K": "1"
       }
     },
     "lossless": {
       "label": "LOSSLESS",
-      "description": "100% exact 8-expert routing with 2659 VRAM experts (dense q4_0 + bf16 snap)",
+      "description": "100% exact 8/8 routing, 0% bias (58.4 t/s avg, 59.4 med, Python 5/5): 58K EN+RU draft vocab + fused HIP kernels",
       "args": [
         "--kv", "q4_0",
         "--ram-experts-mib", "-1",
-        "--max-vram-mib", "6500",
+        "--max-vram-mib", "5950",
         "--expert-swaps", "0",
         "--threads", "8",
         "--snap-dtype", "bf16",
         "--no-grammar",
         "--draft-head-q4",
         "--dense-requant", "q4_0",
+        "--draft-vocab-file", "A:\\qwen4-turbo\\profiles\\draft_vocab_en_ru_58k.bin",
         "--expert-profile", "A:\\qwen4-turbo\\profiles\\qwen4-rx7600.prof"
       ],
       "env": {
@@ -88,7 +97,11 @@
         "STRATA_POLY_BELL": "0",
         "DEBUG_HIP_DYNAMIC_QUEUES": "0",
         "STRATA_POLY_CPU_SPIN_US": "1000",
-        "STRATA_QSA_HIP_FAST": "1"
+        "STRATA_QSA_HIP_FAST": "1",
+        "STRATA_POLY_GR_FUSED": "1",
+        "STRATA_POLY_GR_FAST": "1",
+        "STRATA_POLY_SHEXP_FUSED": "1",
+        "STRATA_POLY_MOE_FUSED": "1"
       }
     }
   }
