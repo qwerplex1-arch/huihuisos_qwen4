@@ -1,0 +1,95 @@
+{
+  "default": "nitro",
+  "model": "A:\\llama-vulkan\\models\\Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+  "engine": "A:\\PolyStrata\\strata-poly.exe",
+  "rocm_bin": "A:\\PolyStrata\\rocm\\bin",
+  "vision_exe": "A:\\PolyStrata\\strata-vision.exe",
+  "mmproj": "A:\\llama-vulkan\\models\\mmproj-F16.gguf",
+  "vision_threads": 10,
+  "vision_max_tokens": 384,
+  "presets": {
+    "nitro": {
+      "label": "NITRO",
+      "description": "Max RX 7600 speed (72.5 t/s avg, 88.1 t/s code): 2659 VRAM experts (dense q4_0 + bf16 snap) + defer-rank 2 + route-top 5 + bias 1.1",
+      "args": [
+        "--kv", "q4_0",
+        "--ram-experts-mib", "-1",
+        "--max-vram-mib", "6500",
+        "--expert-swaps", "0",
+        "--threads", "8",
+        "--snap-dtype", "bf16",
+        "--no-grammar",
+        "--draft-head-q4",
+        "--dense-requant", "q4_0",
+        "--defer-rank", "2",
+        "--route-top", "5",
+        "--cache-bias", "1.1",
+        "--skip-weight", "0.06",
+        "--tail-renorm",
+        "--expert-profile", "A:\\qwen4-turbo\\profiles\\qwen4-rx7600.prof"
+      ],
+      "env": {
+        "STRATA_WDDM_OTHERS": "0",
+        "STRATA_WDDM_MARGIN_MIB": "256",
+        "STRATA_POLY_BELL": "0",
+        "DEBUG_HIP_DYNAMIC_QUEUES": "0",
+        "STRATA_POLY_CPU_SPIN_US": "1000",
+        "STRATA_QSA_HIP_FAST": "1"
+      }
+    },
+    "turbo": {
+      "label": "TURBO",
+      "description": "Balanced high speed & accuracy (top-2 unbiased): 2659 VRAM experts + defer-rank 2 + route-top 5",
+      "args": [
+        "--kv", "q4_0",
+        "--ram-experts-mib", "-1",
+        "--max-vram-mib", "6500",
+        "--expert-swaps", "0",
+        "--threads", "8",
+        "--snap-dtype", "bf16",
+        "--no-grammar",
+        "--draft-head-q4",
+        "--dense-requant", "q4_0",
+        "--defer-rank", "2",
+        "--route-top", "5",
+        "--cache-bias-from-rank", "2",
+        "--cache-bias", "1.2",
+        "--skip-weight", "0.05",
+        "--tail-renorm",
+        "--expert-profile", "A:\\qwen4-turbo\\profiles\\qwen4-rx7600.prof"
+      ],
+      "env": {
+        "STRATA_WDDM_OTHERS": "0",
+        "STRATA_WDDM_MARGIN_MIB": "256",
+        "STRATA_POLY_BELL": "0",
+        "DEBUG_HIP_DYNAMIC_QUEUES": "0",
+        "STRATA_POLY_CPU_SPIN_US": "1000",
+        "STRATA_QSA_HIP_FAST": "1"
+      }
+    },
+    "lossless": {
+      "label": "LOSSLESS",
+      "description": "100% exact 8-expert routing with 2659 VRAM experts (dense q4_0 + bf16 snap)",
+      "args": [
+        "--kv", "q4_0",
+        "--ram-experts-mib", "-1",
+        "--max-vram-mib", "6500",
+        "--expert-swaps", "0",
+        "--threads", "8",
+        "--snap-dtype", "bf16",
+        "--no-grammar",
+        "--draft-head-q4",
+        "--dense-requant", "q4_0",
+        "--expert-profile", "A:\\qwen4-turbo\\profiles\\qwen4-rx7600.prof"
+      ],
+      "env": {
+        "STRATA_WDDM_OTHERS": "0",
+        "STRATA_WDDM_MARGIN_MIB": "256",
+        "STRATA_POLY_BELL": "0",
+        "DEBUG_HIP_DYNAMIC_QUEUES": "0",
+        "STRATA_POLY_CPU_SPIN_US": "1000",
+        "STRATA_QSA_HIP_FAST": "1"
+      }
+    }
+  }
+}

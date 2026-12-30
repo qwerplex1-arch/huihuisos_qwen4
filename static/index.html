@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Qwen4 Turbo Studio — RX 7600</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #121722;
+    --panel-2: #171e2c;
+    --border: #232c3f;
+    --text: #e6ecf5;
+    --muted: #8b99b5;
+    --accent: #38bdf8;
+    --accent-2: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --code-bg: #0d1118;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  body { display: flex; flex-direction: column; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 10px 16px; background: var(--panel);
+    border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%; background: var(--warn);
+    box-shadow: 0 0 8px var(--warn);
+  }
+  .dot.ok { background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2); }
+  .tag {
+    font-size: 11px; font-weight: 600; color: var(--accent);
+    border: 1px solid rgba(56,189,248,.35); background: rgba(56,189,248,.08);
+    padding: 2px 8px; border-radius: 999px;
+  }
+
+  .hud {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    padding: 8px 16px; background: #0f141e; border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .metric {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 10px; display: flex; gap: 6px; align-items: baseline;
+  }
+  .metric .k { color: var(--muted); font-size: 11px; }
+  .metric .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .metric .v.fast { color: var(--accent-2); }
+  .metric .v.cyan { color: var(--accent); }
+
+  .controls {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-left: auto;
+  }
+  .seg {
+    display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  .seg button {
+    background: var(--panel-2); color: var(--muted); border: 0; padding: 5px 10px;
+    cursor: pointer; font-size: 11px; font-weight: 700;
+  }
+  .seg button.active { background: var(--accent); color: #05131d; }
+  .ctrl-label { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
+  input[type="number"] {
+    width: 66px; background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font-size: 12px;
+  }
+  button.btn {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  button.btn:hover { border-color: var(--accent); }
+
+  main {
+    flex: 1; overflow-y: auto; padding: 18px 16px; display: flex;
+    flex-direction: column; gap: 14px; max-width: 1020px; width: 100%; margin: 0 auto;
+  }
+  .msg {
+    display: flex; flex-direction: column; gap: 6px; max-width: 90%;
+    padding: 12px 15px; border-radius: 12px; line-height: 1.55; font-size: 14px;
+    border: 1px solid var(--border);
+  }
+  .msg.user {
+    align-self: flex-end; background: #162338; border-color: #24406b;
+  }
+  .msg.assistant {
+    align-self: flex-start; background: var(--panel); width: 100%; max-width: 100%;
+  }
+  .msg .role {
+    font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+    letter-spacing: .04em; display: flex; justify-content: space-between;
+  }
+  .msg-meta { font-weight: 500; color: var(--accent-2); text-transform: none; }
+  .think-box {
+    border: 1px solid #2b354b; background: #0f141f; border-radius: 8px; padding: 6px 10px;
+    font-size: 12px; color: var(--muted);
+  }
+  .think-box summary { cursor: pointer; font-weight: 600; color: #9fb0ce; }
+  .think-box pre { white-space: pre-wrap; margin: 6px 0 0; font-family: inherit; }
+
+  .content p { margin: 0 0 8px; }
+  .content p:last-child { margin-bottom: 0; }
+  .content code.inline {
+    background: #1c2435; padding: 1px 5px; border-radius: 4px;
+    font-family: Consolas, "Cascadia Code", monospace; font-size: 13px; color: #93c5fd;
+  }
+  .code-wrap {
+    margin: 10px 0; border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; background: var(--code-bg);
+  }
+  .code-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 10px; background: #161d2b; border-bottom: 1px solid var(--border);
+    font-size: 11px; color: var(--muted);
+  }
+  .copy-btn {
+    background: transparent; color: var(--accent); border: 1px solid rgba(56,189,248,.3);
+    border-radius: 5px; padding: 2px 8px; cursor: pointer; font-size: 11px;
+  }
+  .code-wrap pre {
+    margin: 0; padding: 12px; overflow-x: auto; font-size: 13px; line-height: 1.48;
+    font-family: Consolas, "Cascadia Code", monospace; color: #dbeafe;
+  }
+
+  footer {
+    border-top: 1px solid var(--border); background: var(--panel); padding: 12px 16px;
+  }
+  .composer {
+    max-width: 1020px; margin: 0 auto; display: flex; gap: 10px; align-items: flex-end;
+  }
+  textarea {
+    flex: 1; resize: none; min-height: 46px; max-height: 180px;
+    background: var(--code-bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 13px; font: inherit; font-size: 14px; outline: none;
+  }
+  textarea:focus { border-color: var(--accent); }
+  #sendBtn {
+    background: var(--accent); color: #04131d; border: 0; border-radius: 10px;
+    padding: 12px 20px; font-weight: 800; font-size: 13px; cursor: pointer; min-width: 100px;
+  }
+  #sendBtn:disabled { opacity: .55; cursor: not-allowed; }
+  .hint { text-align: center; color: var(--muted); font-size: 11px; margin-top: 6px; }
+  .empty {
+    margin: auto; text-align: center; color: var(--muted); max-width: 520px;
+  }
+  .empty h2 { color: var(--text); margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="dot" id="statusDot"></span>
+    <span>Qwen4 Turbo Studio</span>
+    <span class="tag">RX 7600 + R7 5700X</span>
+    <span class="tag" id="slotBadge">slots: —</span>
+  </div>
+  <div class="controls">
+    <div class="seg" title="Режим работы движка">
+      <button id="presetNitro" class="active">NITRO</button>
+      <button id="presetTurbo">TURBO</button>
+      <button id="presetLossless">LOSSLESS</button>
+    </div>
+    <div class="seg" title="Режим рассуждений <think>">
+      <button id="thinkOff" class="active">THINK OFF</button>
+      <button id="thinkOn">THINK ON</button>
+    </div>
+    <label class="ctrl-label">Temp <input id="tempInput" type="number" step="0.05" min="0" max="2" value="0" /></label>
+    <label class="ctrl-label">Max <input id="maxTokInput" type="number" step="64" min="32" max="4096" value="768" /></label>
+    <button class="btn" id="clearBtn">Очистить</button>
+  </div>
+</header>
+
+<div class="hud">
+  <div class="metric"><span class="k">GEN</span><span class="v fast" id="mGen">— t/s</span></div>
+  <div class="metric"><span class="k">PROMPT</span><span class="v cyan" id="mPrompt">— t/s</span></div>
+  <div class="metric"><span class="k">TTFT</span><span class="v" id="mTtft">— ms</span></div>
+  <div class="metric"><span class="k">VRAM HIT</span><span class="v cyan" id="mHit">—%</span></div>
+  <div class="metric"><span class="k">SPEC ACC</span><span class="v fast" id="mAcc">—%</span></div>
+  <div class="metric"><span class="k">KV REUSED</span><span class="v" id="mReuse">0</span></div>
+  <div class="metric" style="margin-left:auto"><span class="k">API</span><span class="v" style="color:var(--muted)">127.0.0.1:8080/v1</span></div>
+</div>
+
+<main id="chat">
+  <div class="empty" id="emptyState">
+    <h2>Qwen4-35B-A3B готов к работе</h2>
+    <p>Локальный гибридный движок без облака. Выбирай <b>NITRO</b> для максимального разгона, <b>TURBO</b> для баланса или <b>LOSSLESS</b> для 100% точного роутинга.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="composer">
+    <textarea id="input" rows="1" placeholder="Напиши задачу (Enter — отправить, Shift+Enter — новая строка)..."></textarea>
+    <button id="sendBtn">Отправить</button>
+  </div>
+  <div class="hint">100% локально • Qwen4-35B-A3B-UD-IQ3_XXS • HIP RDNA3 + AVX2</div>
+</footer>
+
+<script>
+const chat = document.getElementById('chat');
+const emptyState = document.getElementById('emptyState');
+const input = document.getElementById('input');
+const sendBtn = document.getElementById('sendBtn');
+const statusDot = document.getElementById('statusDot');
+const slotBadge = document.getElementById('slotBadge');
+
+const mGen = document.getElementById('mGen');
+const mPrompt = document.getElementById('mPrompt');
+const mTtft = document.getElementById('mTtft');
+const mHit = document.getElementById('mHit');
+const mAcc = document.getElementById('mAcc');
+const mReuse = document.getElementById('mReuse');
+
+let messages = [];
+let activePreset = 'nitro';
+let enableThinking = false;
+let busy = false;
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderMarkdown(md) {
+  const blocks = [];
+  let text = md.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    const idx = blocks.length;
+    blocks.push({ lang: lang || 'code', code: code.replace(/\n$/,'') });
+    return `\u0000CODE${idx}\u0000`;
+  });
+  // Handle unclosed code fence while streaming
+  text = text.replace(/```(\w*)\n([\s\S]*)$/, (_, lang, code) => {
+    const idx = blocks.length;
+    blocks.push({ lang: lang || 'code', code });
+    return `\u0000CODE${idx}\u0000`;
+  });
+  text = escHtml(text);
+  text = text.replace(/`([^`\n]+)`/g, '<code class="inline">$1</code>');
+  text = text.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  text = text.replace(/\n/g, '<br/>');
+  text = text.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => {
+    const b = blocks[Number(i)];
+    const id = 'cb_' + Math.random().toString(36).slice(2,9);
+    return `<div class="code-wrap"><div class="code-head"><span>${escHtml(b.lang)}</span><button class="copy-btn" onclick="copyCode('${id}', this)">Копировать</button></div><pre id="${id}">${escHtml(b.code)}</pre></div>`;
+  });
+  return text;
+}
+
+window.copyCode = (id, btn) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  navigator.clipboard.writeText(el.innerText).then(() => {
+    const old = btn.textContent;
+    btn.textContent = 'Скопировано!';
+    setTimeout(() => btn.textContent = old, 1200);
+  });
+};
+
+function updateHud(st) {
+  if (!st) return;
+  mGen.textContent = `${Number(st.gen_tok_s || 0).toFixed(2)} t/s`;
+  mPrompt.textContent = `${Number(st.prompt_tok_s || 0).toFixed(1)} t/s`;
+  mTtft.textContent = `${Math.round(st.ttft_ms || 0)} ms`;
+  mHit.textContent = `${Number(st.vram_hit_pct || 0).toFixed(1)}%`;
+  mAcc.textContent = `${Number(st.draft_accept_pct || 0).toFixed(1)}%`;
+  mReuse.textContent = `${st.reused || 0}`;
+}
+
+async function pollStats() {
+  try {
+    const r = await fetch('/api/stats');
+    const d = await r.json();
+    statusDot.classList.toggle('ok', !!(d.running && d.ready));
+    slotBadge.textContent = `slots: ${d.expert_slots}/${d.total_experts}`;
+    activePreset = d.active_preset;
+    document.getElementById('presetNitro').classList.toggle('active', activePreset === 'nitro');
+    document.getElementById('presetTurbo').classList.toggle('active', activePreset === 'turbo');
+    document.getElementById('presetLossless').classList.toggle('active', activePreset === 'lossless');
+    if (d.last) updateHud(d.last);
+  } catch (e) {
+    statusDot.classList.remove('ok');
+  }
+}
+
+async function switchPreset(name) {
+  if (busy || name === activePreset) return;
+  busy = true; sendBtn.disabled = true; statusDot.classList.remove('ok');
+  slotBadge.textContent = `переключение ${name}...`;
+  try {
+    const r = await fetch('/api/preset', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ preset: name }),
+    });
+    const d = await r.json();
+    if (d.active_preset) activePreset = d.active_preset;
+    await pollStats();
+  } finally {
+    busy = false; sendBtn.disabled = false;
+  }
+}
+
+document.getElementById('presetNitro').onclick = () => switchPreset('nitro');
+document.getElementById('presetTurbo').onclick = () => switchPreset('turbo');
+document.getElementById('presetLossless').onclick = () => switchPreset('lossless');
+document.getElementById('thinkOff').onclick = () => {
+  enableThinking = false;
+  document.getElementById('thinkOff').classList.add('active');
+  document.getElementById('thinkOn').classList.remove('active');
+};
+document.getElementById('thinkOn').onclick = () => {
+  enableThinking = true;
+  document.getElementById('thinkOn').classList.add('active');
+  document.getElementById('thinkOff').classList.remove('active');
+};
+document.getElementById('clearBtn').onclick = () => {
+  messages = [];
+  chat.innerHTML = '';
+  chat.appendChild(emptyState);
+};
+
+function addUserMsg(text) {
+  if (emptyState.parentNode) emptyState.remove();
+  const el = document.createElement('div');
+  el.className = 'msg user';
+  el.innerHTML = `<div class="role">Вы</div><div>${escHtml(text).replace(/\n/g,'<br/>')}</div>`;
+  chat.appendChild(el);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addAssistantMsg() {
+  const el = document.createElement('div');
+  el.className = 'msg assistant';
+  el.innerHTML = `
+    <div class="role"><span>Qwen4-35B-A3B</span><span class="msg-meta">генерация...</span></div>
+    <details class="think-box" style="display:none"><summary>Рассуждение</summary><pre></pre></details>
+    <div class="content"></div>
+  `;
+  chat.appendChild(el);
+  chat.scrollTop = chat.scrollHeight;
+  return {
+    el,
+    meta: el.querySelector('.msg-meta'),
+    thinkBox: el.querySelector('.think-box'),
+    thinkPre: el.querySelector('.think-box pre'),
+    content: el.querySelector('.content'),
+  };
+}
+
+async function send() {
+  const text = input.value.trim();
+  if (!text || busy) return;
+  input.value = ''; input.style.height = '46px';
+  busy = true; sendBtn.disabled = true;
+
+  messages.push({ role: 'user', content: text });
+  addUserMsg(text);
+  const a = addAssistantMsg();
+
+  let fullContent = '';
+  let fullReasoning = '';
+  let t0 = performance.now();
+  let firstTokMs = null;
+  let tokCount = 0;
+
+  try {
+    const resp = await fetch('/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'Qwen4-35B-A3B',
+        messages,
+        stream: true,
+        temperature: parseFloat(document.getElementById('tempInput').value) || 0,
+        max_tokens: parseInt(document.getElementById('maxTokInput').value, 10) || 768,
+        enable_thinking: enableThinking,
+      }),
+    });
+    const reader = resp.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop() || '';
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const data = line.slice(6).trim();
+        if (data === '[DONE]') continue;
+        let obj;
+        try { obj = JSON.parse(data); } catch { continue; }
+        if (obj.error) {
+          a.content.innerHTML = `<span style="color:var(--danger)">Ошибка: ${escHtml(obj.error.message)}</span>`;
+          continue;
+        }
+        const delta = obj.choices?.[0]?.delta;
+        if (delta?.reasoning_content) {
+          if (firstTokMs === null) firstTokMs = performance.now() - t0;
+          fullReasoning += delta.reasoning_content;
+          a.thinkBox.style.display = 'block';
+          a.thinkPre.textContent = fullReasoning;
+          tokCount++;
+        }
+        if (delta?.content) {
+          if (firstTokMs === null) firstTokMs = performance.now() - t0;
+          fullContent += delta.content;
+          a.content.innerHTML = renderMarkdown(fullContent);
+          tokCount++;
+        }
+        if (obj.qwen4_turbo) {
+          const st = obj.qwen4_turbo;
+          updateHud(st);
+          a.meta.textContent = `${st.gen_tok_s.toFixed(2)} t/s • VRAM ${st.vram_hit_pct.toFixed(1)}% • acc ${st.draft_accept_pct.toFixed(1)}% • ${st.generated} tok`;
+        } else if (tokCount > 0) {
+          const elapsed = (performance.now() - t0 - (firstTokMs || 0)) / 1000;
+          if (elapsed > 0.15) a.meta.textContent = `~${(tokCount / elapsed).toFixed(1)} t/s`;
+        }
+        chat.scrollTop = chat.scrollHeight;
+      }
+    }
+    messages.push({ role: 'assistant', content: fullContent });
+  } catch (e) {
+    a.content.innerHTML = `<span style="color:var(--danger)">Ошибка: ${escHtml(String(e))}</span>`;
+  } finally {
+    busy = false; sendBtn.disabled = false; input.focus();
+  }
+}
+
+sendBtn.onclick = send;
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+input.addEventListener('input', () => {
+  input.style.height = '46px';
+  input.style.height = Math.min(180, input.scrollHeight) + 'px';
+});
+
+pollStats();
+setInterval(pollStats, 10000);
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Large models, caches, and temp files
+drafters/
+hf_cache/
+cache/
+vision_tmp/
+__pycache__/
+*.pyc
+*.log
+*.gguf
+*.sve
+*.safetensors
+*.bin
